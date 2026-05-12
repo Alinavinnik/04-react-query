@@ -3,49 +3,38 @@ import fetchMovies from '../../services/movieService';
 import SearchBar from '../SearchBar/SearchBar';
 import type { Movie } from '../../types/movie';
 import MovieGrid from '../MovieGrid/MovieGrid';
-import toast, { Toaster } from 'react-hot-toast';
+import { Toaster } from 'react-hot-toast';
 import MovieModal from '../MovieModal/MovieModal';
 import Loader from '../Loader/Loader';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
+import { useQuery } from '@tanstack/react-query';
 
 function App() {
   //States
-  const [movies, setMovies] = useState<Movie[]>([]);
+  const [query, setQuery] = useState('');
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(false);
 
   const hideModal = () => setSelectedMovie(null);
 
-  const searchBarHeandler = async (query: string) => {
-    try {
-      setIsLoading(true);
-      setError(false);
-      const response = await fetchMovies(query);
-      if (response.length === 0) {
-        toast.error('No movies found for your request.');
-      }
-      setMovies(response);
-    } catch {
-      setError(true);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { isLoading, data, isError } = useQuery({
+    queryKey: ['getMovies', query],
+    queryFn: () => fetchMovies(query),
+    enabled: query !== '',
+  });
 
   // Markup components
   return (
     <>
-      <SearchBar onSubmit={searchBarHeandler} />
+      <SearchBar onSubmit={value => setQuery(value)} />
       <Toaster position="top-center" />
-      {movies.length > 0 && (
-        <MovieGrid movies={movies} onSelect={setSelectedMovie} />
+      {data && data.results.length > 0 && (
+        <MovieGrid movies={data.results} onSelect={setSelectedMovie} />
       )}
       {selectedMovie && (
         <MovieModal movie={selectedMovie} onClose={hideModal} />
       )}
       {isLoading && <Loader />}
-      {error && <ErrorMessage />}
+      {isError && <ErrorMessage />}
     </>
   );
 }

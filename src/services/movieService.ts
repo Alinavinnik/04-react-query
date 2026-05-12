@@ -5,7 +5,7 @@ interface MovieResponse {
   results: Movie[];
 }
 
-const fetchMovies = async (query: string): Promise<Movie[]> => {
+const fetchMovies = async (query: string) => {
   const { data } = await axios.get<MovieResponse>(
     'https://api.themoviedb.org/3/search/movie?include_adult=false&language=en-US&page=1',
     {
@@ -17,7 +17,7 @@ const fetchMovies = async (query: string): Promise<Movie[]> => {
       },
     }
   );
-  return data.results;
+  return data;
 };
 
 export default fetchMovies;
