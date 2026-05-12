@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import fetchMovies from '../../services/movieService';
 import SearchBar from '../SearchBar/SearchBar';
 import type { Movie } from '../../types/movie';
@@ -27,9 +27,17 @@ function App() {
 
   const totalPages = data?.total_pages ?? 0;
 
+  useEffect(() => {
+    if (!isLoading && data && data.results.length === 0) {
+      toast.error('No movies found for your request.');
+    }
+  }, [data, isLoading]);
+
   // Markup components
   return (
     <>
+      {isLoading && <Loader />}
+      {isError && <ErrorMessage />}
       <SearchBar
         onSubmit={value => {
           setQuery(value);
@@ -37,19 +45,16 @@ function App() {
         }}
       />
       <Toaster position="top-center" />
-      {data && data.results.length > 0 ? (
+      {data && data.results.length > 0 && (
         <MovieGrid movies={data.results} onSelect={setSelectedMovie} />
-      ) : (
-        toast.error('No movies found for your request.')
       )}
       {selectedMovie && (
         <MovieModal movie={selectedMovie} onClose={hideModal} />
       )}
-      {isLoading && <Loader />}
-      {isError && <ErrorMessage />}
+
       {isSuccess && totalPages > 1 && (
         <ReactPagination
-          forcePage={page}
+          forcePage={page - 1}
           pageCount={totalPages}
           onPageChange={setPage}
         />
