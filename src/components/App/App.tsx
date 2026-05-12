@@ -3,12 +3,12 @@ import fetchMovies from '../../services/movieService';
 import SearchBar from '../SearchBar/SearchBar';
 import type { Movie } from '../../types/movie';
 import MovieGrid from '../MovieGrid/MovieGrid';
-import { Toaster } from 'react-hot-toast';
+import toast, { Toaster } from 'react-hot-toast';
 import MovieModal from '../MovieModal/MovieModal';
 import Loader from '../Loader/Loader';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
-import { useQuery } from '@tanstack/react-query';
-import Pagination from '../ReactPaginate/ReactPaginate';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import ReactPagination from '../ReactPaginate/ReactPagination';
 
 function App() {
   //States
@@ -18,10 +18,11 @@ function App() {
 
   const hideModal = () => setSelectedMovie(null);
 
-  const { isLoading, data, isError } = useQuery({
+  const { isLoading, data, isError, isSuccess } = useQuery({
     queryKey: ['getMovies', query, page],
     queryFn: () => fetchMovies(query, page),
     enabled: query !== '',
+    placeholderData: keepPreviousData,
   });
 
   const totalPages = data?.total_pages ?? 0;
@@ -29,20 +30,27 @@ function App() {
   // Markup components
   return (
     <>
-      <SearchBar onSubmit={value => setQuery(value)} />
+      <SearchBar
+        onSubmit={value => {
+          setQuery(value);
+          setPage(1);
+        }}
+      />
       <Toaster position="top-center" />
-      {data && data.results.length > 0 && (
+      {data && data.results.length > 0 ? (
         <MovieGrid movies={data.results} onSelect={setSelectedMovie} />
+      ) : (
+        toast.error('No movies found for your request.')
       )}
       {selectedMovie && (
         <MovieModal movie={selectedMovie} onClose={hideModal} />
       )}
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
-      {totalPages > 1 && (
-        <Pagination
-          totalPages={totalPages}
-          currentPage={page}
+      {isSuccess && totalPages > 1 && (
+        <ReactPagination
+          forcePage={page}
+          pageCount={totalPages}
           onPageChange={setPage}
         />
       )}

@@ -12,23 +12,23 @@ const ReactPaginate = (
 ).default;
 
 interface PaginationProps {
-  totalPages: number;
-  currentPage: number;
+  pageCount: number;
+  forcePage: number;
   onPageChange: (nextPage: number) => void;
 }
 
-function Pagination({
-  totalPages,
-  currentPage,
+function ReactPagination({
+  pageCount,
+  forcePage,
   onPageChange,
 }: PaginationProps) {
   return (
     <ReactPaginate
-      pageCount={totalPages}
+      pageCount={pageCount}
       pageRangeDisplayed={5}
       marginPagesDisplayed={1}
       onPageChange={({ selected }) => onPageChange(selected + 1)}
-      forcePage={currentPage - 1}
+      forcePage={forcePage - 1}
       containerClassName={css.pagination}
       activeClassName={css.active}
       nextLabel="→"
@@ -36,5 +36,4 @@ function Pagination({
     />
   );
 }
-
-export default Pagination;
+export default ReactPagination;
