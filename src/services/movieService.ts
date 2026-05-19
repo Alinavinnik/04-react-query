@@ -9,7 +9,7 @@ interface MovieResponse {
 
 const fetchMovies = async (query: string, page: number) => {
   const { data } = await axios.get<MovieResponse>(
-    'https://api.themoviedb.org/3/search/movie?include_adult=false&language=en-US&page=1',
+    'https://api.themoviedb.org/3/search/movie?include_adult=false&language=en-US',
     {
       params: { query, page },
       headers: {
